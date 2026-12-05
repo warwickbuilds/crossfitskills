@@ -190,6 +190,7 @@ App version: **0.1.0** (in `app.json` and `package.json`). Android's `versionCod
 
 | Date | Change | PR |
 | --- | --- | --- |
+| 2026-12-05 | README: first release, step by step (no app change) | #1 |
 | 2026-11-30 | First version: skill library with progression steps and guides, one focus at a time, Focus / Skills / Videos tabs, progress videos with compare, your own skills, steps and links, backup and restore, themes, update check, CI and signed APK release workflow (0.1.0) | #1 |
 
 ### Main dependency versions
@@ -270,6 +271,21 @@ Permissions: camera, microphone and photo/video picking, all through expo-image-
 
 Same pipeline as Calories and Steps: APKs are built and signed by GitHub Actions (`.github/workflows/android-release.yml`) with a local Gradle build (`expo prebuild`, then `gradlew assembleRelease`), not EAS. Each release has `crossfitskills-<version>-arm64.apk` and `crossfitskills-<version>-universal.apk`, with the same version code and signature.
 
+### First release, step by step
+
+Do these in order. Steps 1 to 4 are once only; after that every release is just steps 5 to 7.
+
+1. **Merge the first pull request.** The app, the release workflow and this README only reach `main` when PR #1 is merged (open it, **Ready for review**, then **Merge**). Until then `main` has a one-line README and nothing to build.
+2. **Make the release key** on your PC and back it up (details in [One-time setup](#one-time-setup-the-release-key) below). Use a new key for this app, alias `crossfitskills`.
+3. **Add the five secrets** in the repo's **Settings → Secrets and variables → Actions**: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `ANDROID_CERT_SHA256`.
+4. **Keep the repo public**, so the download links and the in-app update check work without signing in.
+5. **Check the version.** `app.json` and `package.json` both say `0.1.0` for the first release, so nothing to change. For later releases, bump both in a PR and add a changelog row first.
+6. **Publish the release on GitHub.** Open **Releases → Draft a new release**, under **Choose a tag** type `v0.1.0` and pick **Create new tag on publish**, target `main`, title `CrossFit Skills 0.1.0`, then **Publish release**. The tag must match the version exactly, with a `v` in front.
+7. **Wait for the build** (about 15 to 25 minutes, on the **Actions** tab under **Android release**). It runs the tests, builds and signs both APKs, checks the signature and attaches `crossfitskills-0.1.0-arm64.apk` and `crossfitskills-0.1.0-universal.apk` to the release.
+8. **Install it on your phone**: open the release on the phone, download the arm64 APK and follow [Install](#install). Then copy the certificate SHA-256 from the release notes into `SECURITY.md` in the next PR.
+
+If the build fails with "The ANDROID_KEYSTORE_BASE64 secret is missing", step 3 isn't done. If it says the tag doesn't match `app.json`, delete the release and tag and publish again with the right version. Any test APK installed from a PR build was signed with a debug key, so uninstall it before installing the release.
+
 ### One-time setup: the release key
 
 Android only installs an update if it's signed with the same key as the installed app. **If the key is lost, no update can install over the existing app again.** Use a new key for this app (one key per app keeps them independent), keep two backups, and never commit it.
@@ -291,7 +307,7 @@ Android only installs an update if it's signed with the same key as the installe
 ### Making a release
 
 1. In a PR, bump `version` in `app.json` and `package.json` and add a changelog row.
-2. After it merges, on GitHub open **Releases → Draft a new release**, type `v<version>` as a new tag on `main`, and publish. (Pushing a tag works too.)
+2. After it merges, on GitHub open **Releases → Draft a new release**, type `v<version>` as a new tag on `main`, and publish (as in step 6 above). Pushing a tag works too.
 3. The workflow checks the tag matches `app.json`, runs the tests, builds and signs both APKs, checks their signatures and attaches them to the release. About 15 to 25 minutes.
 
 Pull requests that change the build set-up (`app.json`, `app.config.js`, `plugins/`, dependencies or the workflow) also build both APKs without releasing them, signed with the debug key if the secrets aren't set, and keep them as a build artifact for 7 days. **Run workflow** on the Actions tab does the same for any branch. That's the quickest way to try a build on a phone before the key exists.
