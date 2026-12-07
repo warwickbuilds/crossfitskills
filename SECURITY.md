@@ -44,6 +44,10 @@ Out of scope: problems that need a rooted phone or physical access to an unlocke
 
 ## Checking a download
 
-Every release is signed with the same key. Its certificate SHA-256 is printed on each release page, and will be listed here after the first release.
+Every release is signed with the same key. Its certificate SHA-256 is printed on each release page, and is:
+
+```
+33:DC:73:F9:FD:50:44:55:F4:D1:C7:E4:DD:54:32:9F:C6:51:90:8E:A3:C9:5F:1B:8F:5D:C8:4F:CE:01:32:B1
+```
 
 You can check an APK with `apksigner verify --print-certs crossfitskills-<version>-arm64.apk` (from the Android SDK build tools) and compare the `SHA-256 digest` line.
