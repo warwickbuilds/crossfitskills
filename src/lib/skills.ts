@@ -4,6 +4,7 @@
  */
 
 import type { CatalogSkill } from './catalog';
+import { COACHING, coachingFor, RETEST_DAYS, type Coaching } from './coaching';
 import { daysBetween } from './dates';
 
 export interface StepLike {
@@ -135,4 +136,76 @@ export function parseStepLines(text: string): string[] {
     .split(/\r?\n/)
     .map((l) => l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim())
     .filter(Boolean);
+}
+
+export interface SkillRef {
+  id: number;
+  slug: string | null;
+  name: string;
+  status: 'next' | 'focus' | 'mastered';
+}
+
+/**
+ * The skills on the phone that this one builds on and that aren't mastered
+ * yet. A prerequisite that was deleted from the phone is skipped.
+ */
+export function unmetPrereqs<S extends SkillRef>(
+  slug: string | null | undefined,
+  skills: S[],
+  coaching: Record<string, Coaching> = COACHING,
+): S[] {
+  const wants = coachingFor(slug, coaching)?.buildsOn ?? [];
+  return wants
+    .map((w) => skills.find((s) => s.slug === w))
+    .filter((s): s is S => !!s && s.status !== 'mastered');
+}
+
+/**
+ * What to work on after mastering `slug`: skills that build on it, aren't
+ * mastered, and have every other prerequisite mastered too. In Up next order.
+ */
+export function nextAfter<S extends SkillRef>(
+  slug: string | null | undefined,
+  skills: S[],
+  coaching: Record<string, Coaching> = COACHING,
+): S[] {
+  if (!slug) return [];
+  const mastered = new Set(skills.filter((s) => s.status === 'mastered' && s.slug).map((s) => s.slug as string));
+  mastered.add(slug);
+  const present = new Set(skills.map((s) => s.slug));
+  return skills.filter((s) => {
+    if (s.status === 'mastered' || !s.slug) return false;
+    const wants = coaching[s.slug]?.buildsOn ?? [];
+    return wants.includes(slug) && wants.every((w) => mastered.has(w) || !present.has(w));
+  });
+}
+
+/** The skills a skill leads on to (whatever their status), for the skill page. */
+export function leadsTo<S extends SkillRef>(
+  slug: string | null | undefined,
+  skills: S[],
+  coaching: Record<string, Coaching> = COACHING,
+): S[] {
+  if (!slug) return [];
+  return skills.filter((s) => !!s.slug && (coaching[s.slug]?.buildsOn ?? []).includes(slug));
+}
+
+/**
+ * Days since the last progress video of the skill in focus (or since it went
+ * into focus, if there's no video since then), when that's `days` or more.
+ * Null when no retest is due.
+ */
+export function retestDue(
+  focusedAt: string | null | undefined,
+  latestVideoAt: string | null | undefined,
+  now: Date = new Date(),
+  days: number = RETEST_DAYS,
+): number | null {
+  const candidates = [focusedAt, latestVideoAt]
+    .map((iso) => (iso ? new Date(iso) : null))
+    .filter((d): d is Date => !!d && !Number.isNaN(d.getTime()));
+  if (candidates.length === 0) return null;
+  const since = new Date(Math.max(...candidates.map((d) => d.getTime())));
+  const gap = daysBetween(since, now);
+  return gap >= days ? gap : null;
 }
