@@ -157,7 +157,7 @@ Design choices:
 
 ## Status
 
-Built and checked with the unit tests, typecheck, lint, an Android bundle and a web preview of the screens with sample data. Not yet checked on a real phone: recording, playback, thumbnails and backup with real videos. That's phase 4.
+Version 0.1.0 is released as signed APKs on [GitHub Releases](https://github.com/warwickbuilds/crossfitskills/releases/tag/v0.1.0). Built and checked with the unit tests, typecheck, lint, an Android bundle and a web preview of the screens with sample data. Not yet checked on a real phone: recording, playback, thumbnails and backup with real videos. That's phase 4.
 
 ## Features
 
@@ -190,6 +190,7 @@ App version: **0.1.0** (in `app.json` and `package.json`). Android's `versionCod
 
 | Date | Change | PR |
 | --- | --- | --- |
+| 2026-12-07 | First release (v0.1.0) published; release certificate SHA-256 added to `SECURITY.md` (no app change) | #2 |
 | 2026-12-05 | README: first release, step by step (no app change) | #1 |
 | 2026-11-30 | First version: skill library with progression steps and guides, one focus at a time, Focus / Skills / Videos tabs, progress videos with compare, your own skills, steps and links, backup and restore, themes, update check, CI and signed APK release workflow (0.1.0) | #1 |
 
@@ -339,7 +340,7 @@ Install the development build from the link EAS gives you, then open it while `e
 - **Adding a package**: `npx expo install <package>` so it matches the SDK, then add its config plugin to `app.json` if it has one and make a new development build.
 - **Upgrading the Expo SDK**: `npx expo install expo@^<new>`, then `npx expo install --fix`, run all the checks and make new development builds. Change the SDK and React Native badges at the top. expo-video-thumbnails may be folded into expo-video in a later SDK; if so, switch `saveVideo` to expo-video's thumbnail API.
 - **Video size**: `captureVideo` asks for 720p and 120 s at most (`MAX_VIDEO_SECONDS`). Android camera apps don't all honour the quality setting, so check file sizes on a real phone, and keep backups in mind: every video goes into the backup zip.
-- **Release key**: lives only in GitHub secrets and Rick's backups. Put its SHA-256 in `SECURITY.md` after the first release.
+- **Release key**: lives only in GitHub secrets and Rick's backups. Its SHA-256 is in `SECURITY.md`; every release must match it, or phones refuse the update. `ANDROID_KEY_ALIAS` must be the alias actually inside the uploaded keystore (check with `keytool -list -keystore crossfitskills-release.jks`), or signing fails at the end of the build.
 - **Screenshots** (`docs/screenshots`): taken from the web build at 390×844, 2× scale, with Playwright, the same way as Calories and Steps: a temporary entry file opens the database with `openDatabaseAsync`, runs the migrations, seeds sample data and then loads `expo-router/entry`; the page needs `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp` (route the dev server in Playwright). Don't commit the entry file. Video playback and thumbnails don't work on web.
 - **Repo settings** (on GitHub): add a description and topics, and switch on **Settings → Code security → Private vulnerability reporting** so `SECURITY.md`'s link works.
 
