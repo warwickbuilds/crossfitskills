@@ -42,6 +42,7 @@ A simple, private Android app for learning CrossFit gymnastics skills **one at a
 | 🎯 **One skill at a time** | One skill in focus. The rest sit in Up next until you're ready. |
 | 🪜 **Step by step** | Every skill is broken into progression steps, easiest first, each with a "move on when" target. |
 | 🎥 **Film your progress** | Record a set (or pick a video you already have) and tag the step it shows. |
+| 🧭 **Coaching built in** | Each skill knows what it builds on and what comes next, the faults to watch for on video, and a quick test to find your starting step. |
 | ↔️ **See how far you've come** | Your first and latest videos side by side, played together, at half or quarter speed. |
 | 📚 **Guides built in** | Each skill links to coaching guides from CrossFit and other well-known coaches. |
 | 🔒 **Private by design** | No account, no tracking, no cloud. Videos stay on your phone. Backups are a file you keep. |
@@ -69,7 +70,10 @@ Screenshots are from the web preview with sample data, so the video tiles show p
 - **Skills.** Every skill in three lists: In focus, Up next and Mastered. Open one to see what it is, what "mastered" means, its steps and guides, and its videos. Focus on it, move it to the top of Up next, mark it mastered, or put it back.
 - **Steps.** A checklist for each skill. The first unticked step is "Now". Tap the number to tick a step off, tap the step to see how to do it, long-press to delete it, and add your own steps.
 - **Progress videos.** Film a set with the phone's camera (up to 2 minutes) or pick a video you've already filmed. Say which step it shows and add a note. Videos are copied into the app, with a thumbnail, and stay on the phone.
-- **Compare.** Your first and latest videos of a skill side by side, played together, at normal, half or quarter speed, so you can see form changes. Pick any two videos.
+- **Compare.** Your first and latest videos of a skill side by side, played together, at normal, half or quarter speed, so you can see form changes. Pick any two videos. Built-in skills list the common faults to watch for under the videos.
+- **Starting test.** Go through a skill's steps from the easiest and say whether you can hit each target today. The first "Not yet" becomes the step you work on, and the ones before it are ticked off.
+- **Prerequisites and what's next.** Each built-in skill knows what it builds on (kipping pull-ups build on strict pull-ups, for example). Focusing on a skill before its prerequisites are mastered gives a gentle warning, and mastering one suggests the skill it leads to.
+- **Retest.** Two weeks after your last progress video of the skill in focus, the Focus tab asks you to film the step you're on again and compare.
 - **Videos timeline.** Every video, newest first, grouped by month.
 - **Mastered.** When every step is done and you can hit the standard, tick the skill off. It moves to Mastered with its steps and videos kept, and the Focus tab asks you to pick the next one.
 - **Guides.** Each built-in skill links to coaching guides, opened in an in-app browser tab. Add your own links (YouTube, a coach's article) to any skill.
@@ -98,6 +102,8 @@ Fourteen skills come built in, each with 4 to 9 steps and links to the guides th
 | Handstand push-up | 5 strict, 10 kipping | 8 | [CrossFit: HSPU and you](https://www.crossfit.com/essentials/hspu-and-you-master-the-movement) |
 | Handstand walk | 50 ft unbroken | 8 | [CrossFit: handstand walk plan](https://www.crossfit.com/essentials/crossfit-handstand-walking-rx-plan), [Austin Malleolo](https://www.crossfit.com/essentials/handstand-walk-progression-with-austin-malleolo) |
 | L-sit | 30 s | 5 | [GMB](https://gmb.io/l-sit/) |
+
+Each built-in skill also has a short **Watch for** list (common faults and their fixes) and what it **builds on**: kipping pull-up on strict pull-up, chest-to-bar on kipping, bar muscle-up on chest-to-bar, ring muscle-up on strict pull-up, legless rope climb on rope climb and strict pull-up, and handstand push-up and handstand walk on the handstand hold. These were checked against the progression notes in the MIT-licensed [crossfit-claude-skills](https://github.com/SkillMedev/crossfit-claude-skills) coaching pack and are written in our own words.
 
 The steps follow the pattern the guides share: build the positions and strength first, then an assisted or partial version, then singles, then unbroken reps. They're a guide, not a programme or medical advice. Scale with a coach if anything hurts.
 
@@ -134,6 +140,7 @@ Rick's brief (2026-11-30): list CrossFit skills (pistols, bar and ring muscle-up
 | 2. Progress videos | Record or pick a video, tag the step, note, thumbnails, video detail, side-by-side compare at slow speeds, Videos timeline | Done (PR #1) |
 | 3. Your own content | Add skills, steps and guide links; backup and restore with videos | Done (PR #1) |
 | 4. On the phone | First signed release, check recording, playback and backup on a real phone, tune video size | Next |
+| 4a. Coaching | Prerequisites with a next-skill suggestion, Watch for faults on the skill page and compare, starting test, two-weekly retest prompt | Done (PR #3) |
 | 5. Later | See [Future enhancements](#future-enhancements) | Planned |
 
 Design choices:
@@ -157,26 +164,28 @@ Design choices:
 
 ## Status
 
-Version 0.1.0 is released as signed APKs on [GitHub Releases](https://github.com/warwickbuilds/crossfitskills/releases/tag/v0.1.0). Built and checked with the unit tests, typecheck, lint, an Android bundle and a web preview of the screens with sample data. Not yet checked on a real phone: recording, playback, thumbnails and backup with real videos. That's phase 4.
+Version 0.1.0 is released as signed APKs on [GitHub Releases](https://github.com/warwickbuilds/crossfitskills/releases/tag/v0.1.0). Version 0.2.0 adds the coaching features (prerequisites and next skill, Watch for faults, starting test, retest prompt) and is ready to release once its PR is merged. Built and checked with the unit tests, typecheck, lint, an Android bundle and a web preview of the screens with sample data. Not yet checked on a real phone: recording, playback, thumbnails and backup with real videos. That's phase 4.
 
 ## Features
 
 ### Focus tab (`src/app/(tabs)/index.tsx`)
-- With a skill in focus: the step gauge (indigo), category, the "Mastered when" standard, "Now working on" with the step's target and how-to, **Record progress**, **Step done, show the next**, a strip of the latest 8 videos, **Compare first and latest** (2 or more videos), and links to the full skill page and **Mark as mastered**.
-- When every step is done: a card to film one more set and **Mark as mastered**. Mastering asks first, then opens Skills to pick the next.
-- With nothing in focus: a short explainer and the first four Up next skills, each with a **Focus** button.
+- With a skill in focus: the step gauge (indigo), category, the "Mastered when" standard, "Now working on" with the step's target, how-to and how often to practise (2 to 4 short sessions a week), **Record progress**, **Step done, show the next**, a link to the starting test while no step is done, a strip of the latest 8 videos, **Compare first and latest** (2 or more videos), and links to the full skill page and **Mark as mastered**.
+- **Time to retest** in the videos card when the last video of the focus skill (or the focus start, if there's no video since) is 14 days old or more (`RETEST_DAYS`), with **Record a retest**.
+- When every step is done: a card to film one more set and **Mark as mastered**. Mastering asks first, then suggests the skill it leads to (with **Focus on …**), or opens Skills to pick the next when there's none.
+- With nothing in focus: a short explainer and the first four Up next skills, each with a **Focus** button (which warns about unmet prerequisites).
 - The update banner and the two-weekly backup reminder sit at the top.
 
 ### Skills tab and skill page
 - Skills tab: In focus, Up next (in order) and Mastered (newest first, gold medal). Each row shows the category, steps done, videos and a progress bar. **+** adds your own skill.
-- Skill page: status badges, summary, standard, the actions for its status (Focus on this, which asks before switching away from another focus; Move to the top of Up next; Record; Mark as mastered; Stop focusing; Work on it again), the step checklist with an add-step box, guides with an add-link form (http and https only), and the skill's videos with Compare.
+- Skill page: status badges, summary, standard, the actions for its status (Focus on this, which warns when a prerequisite isn't mastered yet and asks before switching away from another focus; Move to the top of Up next; Record; Mark as mastered; Stop focusing; Work on it again), a **Progression** card (what it builds on and what it leads to, each opening that skill), the step checklist with an add-step box and **Find your starting step** (or **Retake the starting test**), **Watch for** (built-in skills), guides with an add-link form (http and https only), and the skill's videos with Compare.
 - Your own skills can be deleted (with their videos). Built-in ones can't, because the library would add them back on the next start; move them down Up next instead.
 
 ### Recording and videos
 - **Record progress** asks: Record now (camera app, up to 120 s at 720p) or Choose a video (Android photo picker).
 - The save screen plays the clip on a loop, muted, and asks which step it shows (the current one is picked) and for an optional note. Discard saves nothing.
 - Video page: player with controls and full screen, date, step, length, an editable note, Compare, and Delete.
-- Compare: two players side by side, Play / Pause both, Restart both, Normal / Half / Quarter speed, and strips to pick the Before and After videos.
+- Compare: two players side by side, Play / Pause both, Restart both, Normal / Half / Quarter speed, the skill's **Watch for** faults, and strips to pick the Before and After videos.
+- Starting test (`src/app/start-test.tsx`): one step at a time with its target and how-to; **I can do this**, **Not yet, start here** and **Back a step**. `setStartingStep` ticks every earlier step (keeping existing dates) and clears the rest in one transaction.
 
 ### Settings
 - Appearance (System, Light, Stone, Dark, OLED), Your data (stored on this phone only, backup and restore), About (version, check for updates, where the steps come from, general guides).
@@ -186,10 +195,11 @@ Version 0.1.0 is released as signed APKs on [GitHub Releases](https://github.com
 
 ## Versions and changelog
 
-App version: **0.1.0** (in `app.json` and `package.json`). Android's `versionCode` is worked out from it in `app.config.js` (major × 10,000 + minor × 100 + patch). Releases are tagged `v<version>`.
+App version: **0.2.0** (in `app.json` and `package.json`). Android's `versionCode` is worked out from it in `app.config.js` (major × 10,000 + minor × 100 + patch). Releases are tagged `v<version>`.
 
 | Date | Change | PR |
 | --- | --- | --- |
+| 2026-12-07 | Coaching: prerequisites with a next-skill suggestion when you master a skill, Watch for faults on the skill page and compare screen, starting test, two-weekly retest prompt, practice frequency note (0.2.0) | #3 |
 | 2026-12-07 | First release (v0.1.0) published; release certificate SHA-256 added to `SECURITY.md` (no app change) | #2 |
 | 2026-12-05 | README: first release, step by step (no app change) | #1 |
 | 2026-11-30 | First version: skill library with progression steps and guides, one focus at a time, Focus / Skills / Videos tabs, progress videos with compare, your own skills, steps and links, backup and restore, themes, update check, CI and signed APK release workflow (0.1.0) | #1 |
@@ -230,10 +240,11 @@ SQLite on the phone (expo-sqlite + Drizzle, schema in src/db/schema.ts)
 The skill library (src/lib/catalog.ts) and pure helpers (src/lib) are tested on their own.
 ```
 
-- **Routes**: tabs Focus (`(tabs)/index.tsx`), Skills, Videos; stack screens `settings`, `skills/[id]`, `skills/new` (modal), `video-new` (modal), `videos/[id]`, `compare`. There's no onboarding: the first start seeds the library and opens Focus with suggestions.
+- **Routes**: tabs Focus (`(tabs)/index.tsx`), Skills, Videos; stack screens `settings`, `skills/[id]`, `skills/new` (modal), `video-new` (modal), `videos/[id]`, `compare`, `start-test`. There's no onboarding: the first start seeds the library and opens Focus with suggestions.
 - **Data**: one SQLite file (`crossfitskills.db`), 5 tables: `settings` (one row: theme, created date), `skill` (slug for built-ins, name, category, summary, standard, status `next | focus | mastered`, Up next position, focused and mastered dates), `skill_step` (position, title, detail, target, done date), `skill_link` (title, url, source), `progress_video` (skill, optional step, relative path, thumbnail path, length, note, recorded date). Deleting a skill cascades to its steps, links and videos; deleting a step leaves its videos with no step. A unique index on `skill.slug` stops the library being seeded twice.
 - **Migrations** in `drizzle/` are bundled into the app (babel inline-import plus a metro `sql` extension) and run at start-up by `useMigrations` in `src/app/_layout.tsx`, followed by `seedCatalog` (`src/db/seed.ts`). `src/db/__tests__/migrations.test.ts` runs every migration against an in-memory SQLite database with foreign keys on, checks `BACKUP_TABLES` matches the schema, and checks the cascades.
 - **One focus**: `setFocus` in `src/db/skills.ts` demotes any other focus skill in the same transaction.
+- **Coaching notes** (`src/lib/coaching.ts`): per built-in slug, `buildsOn` (prerequisite slugs) and `watchFor` (fault and fix), plus `PRACTICE_NOTE` and `RETEST_DAYS`. Kept in code by slug rather than in the database, so changes reach every install with no migration and the user's own skills simply have none. Helpers in `src/lib/skills.ts`: `unmetPrereqs`, `nextAfter`, `leadsTo`, `retestDue`; tested in `src/lib/__tests__/coaching.test.ts` (every built-in skill has notes, prerequisites exist and never loop). `src/hooks/skillActions.ts` wraps focus and master with the prerequisite warning and next-skill suggestion for the Focus tab and the skill page. Components: `WatchFor`, `SkillPath`.
 - **Videos** (`src/lib/capture.ts`, `src/db/videos.ts`): `captureVideo` asks for the camera permission when recording, opens the camera app or the photo picker for videos only, and returns the temporary file. `saveVideo` copies it to `videos/progress_<skill>_<timestamp>.mp4`, makes `…_thumb.jpg` half a second in, then inserts the row (and deletes the files again if the insert fails). `deleteVideo` deletes the row first, then the files.
 - **Pure helpers** (`src/lib/skills.ts`): step progress and the next step, which library skills to seed, durations, focus day count, "3 weeks ago", compare pair and gap, grouping by month, web-link check, safe file names, parsing a typed step list. Tests in `src/lib/__tests__/skills.test.ts`, which also checks every library skill has unique slugs, steps and https links.
 - **Design system**: tokens in `src/theme` carried over from Calories and Steps with its four palettes. The domain accents are new: `focus` (indigo, only the skill in focus), `mastered` (gold, only mastered skills) and `record` (red, only the record button). Primary buttons stay monochrome ink. `src/theme/__tests__/colors.test.ts` checks the accents stay distinct from each other and the chrome in every theme. `Button` shows an icon and a label together when given both.
@@ -244,10 +255,10 @@ The skill library (src/lib/catalog.ts) and pure helpers (src/lib) are tested on 
 
 ```
 src/app/          Screens (Expo Router). (tabs)/ holds Focus (index.tsx), Skills and Videos.
-src/components/   UI kit (ui/), step list, guide list, skill row, video thumbnail, record button, backup and update cards
+src/components/   UI kit (ui/), step list, guide list, skill row, Watch for, progression, video thumbnail, record button, backup and update cards
 src/db/           SQLite schema, client, seed, skill and video writes, backup
-src/hooks/        Live data hooks
-src/lib/          Skill library (catalog.ts), pure helpers, video capture, backup format, update check; tests in __tests__/
+src/hooks/        Live data hooks, focus and master actions
+src/lib/          Skill library (catalog.ts), coaching notes (coaching.ts), pure helpers, video capture, backup format, update check; tests in __tests__/
 src/theme/        Design tokens (colors.ts, tokens.ts) and the theme provider
 drizzle/          Generated migrations, bundled into the app
 plugins/          Expo config plugins for the Android release build
@@ -335,6 +346,7 @@ Install the development build from the link EAS gives you, then open it while `e
 ## Maintenance
 
 - **Before every PR**: run `npm test`, `npm run typecheck`, `npm run lint` and `npx expo export -p android`, and update this README (see `CLAUDE.md`). CI runs the same four checks.
+- **Coaching notes** (`src/lib/coaching.ts`): every library skill needs an entry with at least two Watch for faults; the test fails otherwise. `buildsOn` must name existing slugs and must not loop. Unlike steps, edits here reach existing installs straight away.
 - **Adding or changing a library skill** (`src/lib/catalog.ts`): give it a new, never-reused `slug`; it reaches existing installs on their next start. Changing an existing skill's steps only affects new installs, because the user owns their copy. Every guide link must be a real page you've opened. The catalogue test checks slugs, step counts and https links.
 - **Database changes**: edit `src/db/schema.ts`, run `npm run db:generate`, check the SQL in `drizzle/`, and never edit a migration that has shipped. A new table must go into `BACKUP_TABLES` (`src/lib/backup.ts`, insert order) and `TABLES` (`src/db/backup.ts`); the migrations test fails if it's missing.
 - **Adding a package**: `npx expo install <package>` so it matches the SDK, then add its config plugin to `app.json` if it has one and make a new development build.
@@ -359,8 +371,9 @@ Install the development build from the link EAS gives you, then open it while `e
 - Edit a step's title, target and how-to text.
 - Log reps or hold times per session against a step's target, with a small chart.
 - More built-in skills: strict ring dips, kipping ring dips, wall walks, bar facing burpees, ring rows to false grip, strict toes-to-bar, pegboard, freestanding handstand push-up, and Olympic lifting positions.
-- Suggest a sensible next skill when one is mastered (for example ring muscle-up after a bar muscle-up).
-- A weekly reminder to film a progress video.
+- A phone notification for the retest (the Focus tab prompt only shows when you open the app), and a setting for the retest interval.
+- Watch for faults per step, not just per skill, and coaching notes for the user's own skills.
+- Teaching orders for the Olympic lifts (snatch: overhead position, overhead squat, snatch balance, hang, floor; clean and jerk: front rack, hang power clean, full clean, push press, push jerk, split jerk) when those skills are added.
 
 **Sharing, later**
 - Share a compare video with a coach (export a side-by-side clip).

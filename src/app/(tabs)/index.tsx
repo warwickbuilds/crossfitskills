@@ -1,18 +1,20 @@
 import { router } from 'expo-router';
-import { ArrowLeftRight, Check, Crosshair, Medal, Settings } from 'lucide-react-native';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { ArrowLeftRight, Check, Crosshair, ListChecks, Medal, Settings } from 'lucide-react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { BackupReminder } from '@/components/BackupCard';
 import { RecordButton } from '@/components/RecordButton';
 import { UpdateBanner } from '@/components/UpdateBanner';
 import { VideoThumb } from '@/components/VideoThumb';
 import { ArcGauge, Badge, Button, Card, IconButton, Screen, Text } from '@/components/ui';
-import { markMastered, setFocus, setStepDone } from '@/db/skills';
+import { setStepDone } from '@/db/skills';
 import { useSkillGroups, useVideos, type SkillWithProgress } from '@/hooks/data';
+import { useSkillActions } from '@/hooks/skillActions';
 import { CATEGORY_LABELS } from '@/lib/catalog';
+import { PRACTICE_NOTE } from '@/lib/coaching';
 import { formatShortDate } from '@/lib/dates';
 import { hapticSuccess } from '@/lib/haptics';
-import { ago, defaultComparePair, focusDay } from '@/lib/skills';
+import { ago, defaultComparePair, focusDay, retestDue } from '@/lib/skills';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 
@@ -39,6 +41,8 @@ function FocusSkill({ skill }: { skill: SkillWithProgress }) {
   const allDone = total > 0 && done === total;
   const videos = useVideos(skill.id);
   const pair = defaultComparePair(videos);
+  const { master: masterSkill } = useSkillActions();
+  const retestGap = retestDue(skill.focusedAt, videos[0]?.recordedAt);
 
   const tickOff = () => {
     if (!next) return;
@@ -46,18 +50,7 @@ function FocusSkill({ skill }: { skill: SkillWithProgress }) {
     void setStepDone(next.id, true);
   };
 
-  const master = () =>
-    Alert.alert(`Mark ${skill.name} as mastered?`, 'It moves to Mastered with its steps and videos. Then pick what’s next.', [
-      { text: 'Not yet', style: 'cancel' },
-      {
-        text: 'Mastered',
-        onPress: async () => {
-          hapticSuccess();
-          await markMastered(skill.id);
-          router.push('/skills');
-        },
-      },
-    ]);
+  const master = () => masterSkill(skill, () => router.push('/skills'));
 
   return (
     <>
@@ -99,8 +92,19 @@ function FocusSkill({ skill }: { skill: SkillWithProgress }) {
               {next.detail}
             </Text>
           ) : null}
+          <Text variant="caption" muted>
+            {PRACTICE_NOTE}
+          </Text>
           <RecordButton skillId={skill.id} />
           <Button variant="secondary" icon={Check} label="Step done, show the next" onPress={tickOff} />
+          {done === 0 && total > 1 ? (
+            <Button
+              variant="ghost"
+              icon={ListChecks}
+              label="Already past step 1? Find your starting step"
+              onPress={() => router.push({ pathname: '/start-test', params: { id: String(skill.id) } })}
+            />
+          ) : null}
         </Card>
       ) : (
         <Card>
@@ -127,9 +131,20 @@ function FocusSkill({ skill }: { skill: SkillWithProgress }) {
             </Text>
           ) : undefined
         }>
+        {retestGap != null ? (
+          <View style={styles.retest}>
+            <Text variant="bodyStrong">Time to retest</Text>
+            <Text variant="label" muted>
+              {videos.length === 0
+                ? `It’s been ${retestGap} days without a video. Film the target of the step you’re on, so you can see how far you’ve come.`
+                : `It’s been ${retestGap} days since your last video. Film the target of the step you’re on again and compare.`}
+            </Text>
+            <RecordButton skillId={skill.id} label="Record a retest" />
+          </View>
+        ) : null}
         {videos.length === 0 ? (
           <Text variant="label" muted>
-            Film where you are now. Every few weeks, film the same drill again and compare.
+            Film where you are now. Every two weeks, film the same drill again and compare.
           </Text>
         ) : (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
@@ -177,6 +192,7 @@ function FocusSkill({ skill }: { skill: SkillWithProgress }) {
 
 function NoFocus({ next, masteredCount }: { next: SkillWithProgress[]; masteredCount: number }) {
   const { colors } = useTheme();
+  const { focusOn } = useSkillActions();
   const suggestions = next.slice(0, 4);
   return (
     <>
@@ -206,10 +222,7 @@ function NoFocus({ next, masteredCount }: { next: SkillWithProgress[]; masteredC
                 variant="secondary"
                 label="Focus"
                 accessibilityLabel={`Focus on ${s.name}`}
-                onPress={() => {
-                  hapticSuccess();
-                  void setFocus(s.id);
-                }}
+                onPress={() => focusOn(s)}
               />
             </View>
           ))}
@@ -227,6 +240,7 @@ const styles = StyleSheet.create({
   strip: { gap: space[2] },
   stripItem: { width: 92, gap: space[1] },
   actions: { gap: space[2] },
+  retest: { gap: space[1] },
   suggestion: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   suggestionText: { flex: 1, gap: 2 },
 });

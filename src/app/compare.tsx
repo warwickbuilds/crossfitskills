@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { VideoThumb } from '@/components/VideoThumb';
+import { WatchFor } from '@/components/WatchFor';
 import { Button, Card, Screen, Segmented, Text } from '@/components/ui';
 import type { ProgressVideo } from '@/db/schema';
 import { mediaUri } from '@/db/videos';
@@ -44,6 +45,7 @@ export default function CompareScreen() {
     <ComparePair
       key={`${a.id}-${b.id}`}
       title={skill?.name ?? 'Compare'}
+      slug={skill?.slug}
       a={a}
       b={b}
       videos={videos}
@@ -55,6 +57,7 @@ export default function CompareScreen() {
 
 function ComparePair({
   title,
+  slug,
   a,
   b,
   videos,
@@ -62,6 +65,7 @@ function ComparePair({
   onPickB,
 }: {
   title: string;
+  slug: string | null | undefined;
   a: ProgressVideo;
   b: ProgressVideo;
   videos: ProgressVideo[];
@@ -118,6 +122,7 @@ function ComparePair({
           { value: '0.25', label: 'Quarter' },
         ]}
       />
+      <WatchFor slug={slug} intro="Play at half or quarter speed and check each one, before and after." />
       <Picker title="Before" videos={videos} selected={a.id} onPick={onPickA} />
       <Picker title="After" videos={videos} selected={b.id} onPick={onPickB} />
     </Screen>

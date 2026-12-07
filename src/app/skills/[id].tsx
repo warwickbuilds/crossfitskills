@@ -1,5 +1,5 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { ArrowLeftRight, Crosshair, Medal, Plus, Trash2 } from 'lucide-react-native';
+import { ArrowLeftRight, Crosshair, ListChecks, Medal, Plus, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
@@ -8,21 +8,15 @@ import { RecordButton } from '@/components/RecordButton';
 import { StepList } from '@/components/StepList';
 import { VideoThumb } from '@/components/VideoThumb';
 import { Badge, Button, Card, Screen, Text, TextField } from '@/components/ui';
-import {
-  addLink,
-  addStep,
-  deleteLink,
-  deleteSkill,
-  markMastered,
-  moveToTop,
-  moveToUpNext,
-  setFocus,
-} from '@/db/skills';
-import { useLinks, useSkill, useSkillGroups, useSteps, useVideos } from '@/hooks/data';
+import { SkillPath } from '@/components/SkillPath';
+import { WatchFor } from '@/components/WatchFor';
+import { addLink, addStep, deleteLink, deleteSkill, moveToTop, moveToUpNext } from '@/db/skills';
+import { useLinks, useSkill, useSteps, useVideos } from '@/hooks/data';
+import { useSkillActions } from '@/hooks/skillActions';
 import { CATEGORY_LABELS } from '@/lib/catalog';
+import { coachingFor } from '@/lib/coaching';
 import { formatShortDate } from '@/lib/dates';
-import { hapticSuccess } from '@/lib/haptics';
-import { ago, defaultComparePair, isWebUrl, stepProgress } from '@/lib/skills';
+import { ago, defaultComparePair, isWebUrl, leadsTo, stepProgress } from '@/lib/skills';
 import { space } from '@/theme/tokens';
 
 /** One skill: status and actions, the step checklist, guides and its video timeline. */
@@ -33,7 +27,7 @@ export default function SkillScreen() {
   const steps = useSteps(id);
   const links = useLinks(id);
   const videos = useVideos(id);
-  const { focus } = useSkillGroups();
+  const { skills: allSkills, focusOn, master: masterSkill } = useSkillActions();
   const [newStep, setNewStep] = useState('');
   const [linkTitle, setLinkTitle] = useState('');
   const [linkUrl, setLinkUrl] = useState('');
@@ -52,34 +46,12 @@ export default function SkillScreen() {
   const mastered = skill.status === 'mastered';
   const pair = defaultComparePair(videos);
 
-  const focusOnThis = () => {
-    const go = () => {
-      hapticSuccess();
-      void setFocus(skill.id).then(() => router.navigate('/'));
-    };
-    if (focus && focus.id !== skill.id) {
-      Alert.alert(
-        `Switch focus to ${skill.name}?`,
-        `${focus.name} goes back to the top of Up next. Its steps and videos are kept.`,
-        [
-          { text: 'Cancel', style: 'cancel' },
-          { text: 'Switch', onPress: go },
-        ],
-      );
-    } else go();
-  };
-
-  const master = () =>
-    Alert.alert(`Mark ${skill.name} as mastered?`, 'It moves to Mastered with its steps and videos.', [
-      { text: 'Not yet', style: 'cancel' },
-      {
-        text: 'Mastered',
-        onPress: () => {
-          hapticSuccess();
-          void markMastered(skill.id);
-        },
-      },
-    ]);
+  const focusOnThis = () => focusOn(skill);
+  const master = () => masterSkill(skill);
+  const buildsOn = (coachingFor(skill.slug)?.buildsOn ?? [])
+    .map((slug) => allSkills.find((s) => s.slug === slug))
+    .filter((s): s is (typeof allSkills)[number] => !!s);
+  const leads = leadsTo(skill.slug, allSkills);
 
   const remove = () =>
     Alert.alert(`Delete ${skill.name}?`, 'Its steps, guides and videos are deleted from this phone. This can’t be undone.', [
@@ -165,6 +137,8 @@ export default function SkillScreen() {
           ) : null}
         </Card>
 
+        <SkillPath buildsOn={buildsOn} leadsTo={leads} />
+
         <Card title="Steps">
           {steps.length === 0 ? (
             <Text variant="label" muted>
@@ -173,6 +147,14 @@ export default function SkillScreen() {
           ) : (
             <StepList steps={steps} inFocus={inFocus} />
           )}
+          {steps.length > 0 && !mastered ? (
+            <Button
+              variant="secondary"
+              icon={ListChecks}
+              label={progress.done === 0 ? 'Find your starting step' : 'Retake the starting test'}
+              onPress={() => router.push({ pathname: '/start-test', params: { id: String(skill.id) } })}
+            />
+          ) : null}
           <View style={styles.addRow}>
             <View style={styles.flex}>
               <TextField
@@ -190,6 +172,8 @@ export default function SkillScreen() {
             Tap a number to tick a step off. Tap a step for how to do it. Long-press to delete it.
           </Text>
         </Card>
+
+        <WatchFor slug={skill.slug} intro="Common faults to look for when you film yourself." />
 
         <Card title="Guides">
           {links.length === 0 ? (

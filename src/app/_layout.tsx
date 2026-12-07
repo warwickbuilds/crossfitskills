@@ -109,6 +109,7 @@ function Navigation() {
         <Stack.Screen name="skills/new" options={{ presentation: 'modal' }} />
         <Stack.Screen name="video-new" options={{ presentation: 'modal' }} />
         <Stack.Screen name="videos/[id]" options={{ headerShown: true, title: 'Video', headerBackTitle: 'Back' }} />
+        <Stack.Screen name="start-test" options={{ headerShown: true, title: 'Starting test', headerBackTitle: 'Back' }} />
         <Stack.Screen name="compare" options={{ headerShown: true, title: 'Compare', headerBackTitle: 'Back' }} />
       </Stack>
     </NavigationTheme>

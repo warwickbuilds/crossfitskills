@@ -1,6 +1,6 @@
 /** Writes for skills and their steps. Reads go through the live hooks in src/hooks/data.ts. */
 
-import { and, eq, max, ne } from 'drizzle-orm';
+import { and, eq, gte, isNull, lt, max, ne } from 'drizzle-orm';
 
 import type { SkillCategory } from '@/lib/catalog';
 
@@ -54,6 +54,24 @@ export async function setStepDone(stepId: number, done: boolean): Promise<void> 
     .update(skillStep)
     .set({ doneAt: done ? now() : null })
     .where(eq(skillStep.id, stepId));
+}
+
+/**
+ * The result of the starting test: every step before `position` is ticked
+ * off (keeping the date of any already ticked) and the rest are cleared, so
+ * the step at `position` becomes "Now".
+ */
+export async function setStartingStep(skillId: number, position: number): Promise<void> {
+  await db.transaction(async (tx) => {
+    await tx
+      .update(skillStep)
+      .set({ doneAt: now() })
+      .where(and(eq(skillStep.skillId, skillId), lt(skillStep.position, position), isNull(skillStep.doneAt)));
+    await tx
+      .update(skillStep)
+      .set({ doneAt: null })
+      .where(and(eq(skillStep.skillId, skillId), gte(skillStep.position, position)));
+  });
 }
 
 export interface NewSkill {
