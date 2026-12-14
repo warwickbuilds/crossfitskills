@@ -41,6 +41,7 @@ A simple, private Android app for learning CrossFit gymnastics skills **one at a
 | --- | --- |
 | 🎯 **One skill at a time** | One skill in focus. The rest sit in Up next until you're ready. |
 | 🪜 **Step by step** | Every skill is broken into progression steps, easiest first, each with a "move on when" target. |
+| 🧍 **See how it's done** | Every built-in step has a moving stick-figure picture of the drill with a cue for each position, drawn on the phone so it works offline, plus a one-tap video search. |
 | 🎥 **Film your progress** | Record a set (or pick a video you already have) and tag the step it shows. |
 | 🧭 **Coaching built in** | Each skill knows what it builds on and what comes next, the faults to watch for on video, and a quick test to find your starting step. |
 | ↔️ **See how far you've come** | Your first and latest videos side by side, played together, at half or quarter speed. |
@@ -69,6 +70,7 @@ Screenshots are from the web preview with sample data, so the video tiles show p
 - **Focus.** One skill is in focus at a time. The Focus tab shows how many of its steps are done, the step you're working on now with its target ("Move on at: 3 × 3 each leg") and how to do it, a Record progress button, your latest videos, and how many days you've been on it. Tap **Step done** to move to the next one.
 - **Skills.** Every skill in three lists: In focus, Up next and Mastered. Open one to see what it is, what "mastered" means, its steps and guides, and its videos. Focus on it, move it to the top of Up next, mark it mastered, or put it back.
 - **Steps.** A checklist for each skill. The first unticked step is "Now". Tap the number to tick a step off, tap the step to see how to do it, long-press to delete it, and add your own steps.
+- **Step pictures.** An open step shows a moving stick figure doing the drill (a pull-up on the bar, a kick-up to the wall, a pistol to a box), looping through its key positions with a short cue for each, like "Hollow: push the bar away". Tap the picture to pause, tap a dot to jump to a position. All 91 built-in steps have one, and your own steps get one too when the title matches a built-in drill ("Dead hang", "Wall walks"). With the phone's reduce motion setting on, the picture stays still and the dots step through it. Below it, **Find videos of this step** opens a YouTube search for real demos.
 - **Progress videos.** Film a set with the phone's camera (up to 2 minutes) or pick a video you've already filmed. Say which step it shows and add a note. Videos are copied into the app, with a thumbnail, and stay on the phone.
 - **Compare.** Your first and latest videos of a skill side by side, played together, at normal, half or quarter speed, so you can see form changes. Pick any two videos. Built-in skills list the common faults to watch for under the videos.
 - **Starting test.** Go through a skill's steps from the easiest and say whether you can hit each target today. The first "Not yet" becomes the step you work on, and the ones before it are ticked off.
@@ -141,6 +143,7 @@ Rick's brief (2026-11-30): list CrossFit skills (pistols, bar and ring muscle-up
 | 3. Your own content | Add skills, steps and guide links; backup and restore with videos | Done (PR #1) |
 | 4. On the phone | First signed release, check recording, playback and backup on a real phone, tune video size | Next |
 | 4a. Coaching | Prerequisites with a next-skill suggestion, Watch for faults on the skill page and compare, starting test, two-weekly retest prompt | Done (PR #3) |
+| 4b. Step pictures | A moving stick-figure picture with cues for every built-in step, drawn on the phone; Find videos of this step | Done (PR #4) |
 | 5. Later | See [Future enhancements](#future-enhancements) | Planned |
 
 Design choices:
@@ -164,7 +167,7 @@ Design choices:
 
 ## Status
 
-Version 0.1.0 is released as signed APKs on [GitHub Releases](https://github.com/warwickbuilds/crossfitskills/releases/tag/v0.1.0). Version 0.2.0 adds the coaching features (prerequisites and next skill, Watch for faults, starting test, retest prompt) and is ready to release once its PR is merged. Built and checked with the unit tests, typecheck, lint, an Android bundle and a web preview of the screens with sample data. Not yet checked on a real phone: recording, playback, thumbnails and backup with real videos. That's phase 4.
+Version 0.1.0 is released as signed APKs on [GitHub Releases](https://github.com/warwickbuilds/crossfitskills/releases/tag/v0.1.0). Version 0.2.0 adds the coaching features (prerequisites and next skill, Watch for faults, starting test, retest prompt). Version 0.3.0 adds moving step pictures and a video search for every step, and is ready to release once its PR is merged. Built and checked with the unit tests, typecheck, lint, an Android bundle and a web preview of the screens with sample data. Not yet checked on a real phone: recording, playback, thumbnails and backup with real videos. That's phase 4.
 
 ## Features
 
@@ -177,7 +180,7 @@ Version 0.1.0 is released as signed APKs on [GitHub Releases](https://github.com
 
 ### Skills tab and skill page
 - Skills tab: In focus, Up next (in order) and Mastered (newest first, gold medal). Each row shows the category, steps done, videos and a progress bar. **+** adds your own skill.
-- Skill page: status badges, summary, standard, the actions for its status (Focus on this, which warns when a prerequisite isn't mastered yet and asks before switching away from another focus; Move to the top of Up next; Record; Mark as mastered; Stop focusing; Work on it again), a **Progression** card (what it builds on and what it leads to, each opening that skill), the step checklist with an add-step box and **Find your starting step** (or **Retake the starting test**), **Watch for** (built-in skills), guides with an add-link form (http and https only), and the skill's videos with Compare.
+- Skill page: status badges, summary, standard, the actions for its status (Focus on this, which warns when a prerequisite isn't mastered yet and asks before switching away from another focus; Move to the top of Up next; Record; Mark as mastered; Stop focusing; Work on it again), a **Progression** card (what it builds on and what it leads to, each opening that skill), the step checklist (an open step shows its moving picture and **Find videos of this step**) with an add-step box and **Find your starting step** (or **Retake the starting test**), **Watch for** (built-in skills), guides with an add-link form (http and https only), and the skill's videos with Compare.
 - Your own skills can be deleted (with their videos). Built-in ones can't, because the library would add them back on the next start; move them down Up next instead.
 
 ### Recording and videos
@@ -195,10 +198,11 @@ Version 0.1.0 is released as signed APKs on [GitHub Releases](https://github.com
 
 ## Versions and changelog
 
-App version: **0.2.0** (in `app.json` and `package.json`). Android's `versionCode` is worked out from it in `app.config.js` (major × 10,000 + minor × 100 + patch). Releases are tagged `v<version>`.
+App version: **0.3.0** (in `app.json` and `package.json`). Android's `versionCode` is worked out from it in `app.config.js` (major × 10,000 + minor × 100 + patch). Releases are tagged `v<version>`.
 
 | Date | Change | PR |
 | --- | --- | --- |
+| 2026-12-14 | Step pictures: a moving stick figure with cues for every built-in step (drawn on the phone, offline), matched to your own steps by title, and **Find videos of this step** (YouTube search) (0.3.0) | #4 |
 | 2026-12-07 | Coaching: prerequisites with a next-skill suggestion when you master a skill, Watch for faults on the skill page and compare screen, starting test, two-weekly retest prompt, practice frequency note (0.2.0) | #3 |
 | 2026-12-07 | First release (v0.1.0) published; release certificate SHA-256 added to `SECURITY.md` (no app change) | #2 |
 | 2026-12-05 | README: first release, step by step (no app change) | #1 |
@@ -220,7 +224,8 @@ App version: **0.2.0** (in `app.json` and `package.json`). Android's `versionCod
 | expo-file-system / expo-sharing / fflate (videos, backup) | ~58.0.14 / ~58.0.23 / ^0.8.3 |
 | expo-web-browser (guides) | ~58.1.0 |
 | expo-image (thumbnails) | ~58.0.18 |
-| Reanimated | 4.7.1 |
+| Reanimated (also its reduce motion hook for the step pictures) | 4.7.1 |
+| react-native-svg (step pictures) | ^15.16.0 |
 | expo-build-properties (minSdkVersion 26, compressed native libraries) | ~58.0.12 |
 | Android minimum / target / compile SDK | 26 / 36 / 37 (target and compile are Expo SDK 58's defaults) |
 | Release build tools (CI) | Node 22, JDK 17 (Temurin), Gradle from the Expo template |
@@ -245,6 +250,7 @@ The skill library (src/lib/catalog.ts) and pure helpers (src/lib) are tested on 
 - **Migrations** in `drizzle/` are bundled into the app (babel inline-import plus a metro `sql` extension) and run at start-up by `useMigrations` in `src/app/_layout.tsx`, followed by `seedCatalog` (`src/db/seed.ts`). `src/db/__tests__/migrations.test.ts` runs every migration against an in-memory SQLite database with foreign keys on, checks `BACKUP_TABLES` matches the schema, and checks the cascades.
 - **One focus**: `setFocus` in `src/db/skills.ts` demotes any other focus skill in the same transaction.
 - **Coaching notes** (`src/lib/coaching.ts`): per built-in slug, `buildsOn` (prerequisite slugs) and `watchFor` (fault and fix), plus `PRACTICE_NOTE` and `RETEST_DAYS`. Kept in code by slug rather than in the database, so changes reach every install with no migration and the user's own skills simply have none. Helpers in `src/lib/skills.ts`: `unmetPrereqs`, `nextAfter`, `leadsTo`, `retestDue`; tested in `src/lib/__tests__/coaching.test.ts` (every built-in skill has notes, prerequisites exist and never loop). `src/hooks/skillActions.ts` wraps focus and master with the prerequisite warning and next-skill suggestion for the Focus tab and the skill page. Components: `WatchFor`, `SkillPath`.
+- **Step pictures** (`src/lib/figure.ts`, `src/lib/demos.ts`, `src/lib/drawing.ts`, `src/components/StepDemo.tsx`): no image or video files. A pose is a set of joint angles (torso, head, each arm and leg) with one joint pinned to a spot, like a hand on the bar, so poses blend smoothly and limbs keep their length; `reach` works out arm or leg angles to put a hand or foot on a point. `demos.ts` holds 74 drills (keyframes with a cue, hold and move times, props such as bar, rings, box, wall, rope, band, jump rope and parallettes) and maps each built-in step to one by skill slug and step title, with a title-only fallback for the user's own steps (titles that mean different drills in different skills, like "Big sets", only match within their skill). `momentAt` turns elapsed time into a frame and blend; `drawScene` turns a pose into lines, circles and paths, used by `StepDemo` with react-native-svg (about 30 frames a second, only while a step is open). Ink for the near limbs, muted for the far limbs and kit; no accent colours. Tests in `src/lib/__tests__/demos.test.ts`: every built-in step has a picture, the figure stays in frame in every position and halfway between, limbs keep their length, pinned joints stay put, and playback timing.
 - **Videos** (`src/lib/capture.ts`, `src/db/videos.ts`): `captureVideo` asks for the camera permission when recording, opens the camera app or the photo picker for videos only, and returns the temporary file. `saveVideo` copies it to `videos/progress_<skill>_<timestamp>.mp4`, makes `…_thumb.jpg` half a second in, then inserts the row (and deletes the files again if the insert fails). `deleteVideo` deletes the row first, then the files.
 - **Pure helpers** (`src/lib/skills.ts`): step progress and the next step, which library skills to seed, durations, focus day count, "3 weeks ago", compare pair and gap, grouping by month, web-link check, safe file names, parsing a typed step list. Tests in `src/lib/__tests__/skills.test.ts`, which also checks every library skill has unique slugs, steps and https links.
 - **Design system**: tokens in `src/theme` carried over from Calories and Steps with its four palettes. The domain accents are new: `focus` (indigo, only the skill in focus), `mastered` (gold, only mastered skills) and `record` (red, only the record button). Primary buttons stay monochrome ink. `src/theme/__tests__/colors.test.ts` checks the accents stay distinct from each other and the chrome in every theme. `Button` shows an icon and a label together when given both.
@@ -255,10 +261,10 @@ The skill library (src/lib/catalog.ts) and pure helpers (src/lib) are tested on 
 
 ```
 src/app/          Screens (Expo Router). (tabs)/ holds Focus (index.tsx), Skills and Videos.
-src/components/   UI kit (ui/), step list, guide list, skill row, Watch for, progression, video thumbnail, record button, backup and update cards
+src/components/   UI kit (ui/), step list, step picture, guide list, skill row, Watch for, progression, video thumbnail, record button, backup and update cards
 src/db/           SQLite schema, client, seed, skill and video writes, backup
 src/hooks/        Live data hooks, focus and master actions
-src/lib/          Skill library (catalog.ts), coaching notes (coaching.ts), pure helpers, video capture, backup format, update check; tests in __tests__/
+src/lib/          Skill library (catalog.ts), coaching notes (coaching.ts), step pictures (figure.ts, demos.ts, drawing.ts), pure helpers, video capture, backup format, update check; tests in __tests__/
 src/theme/        Design tokens (colors.ts, tokens.ts) and the theme provider
 drizzle/          Generated migrations, bundled into the app
 plugins/          Expo config plugins for the Android release build
@@ -275,6 +281,7 @@ docs/screenshots/ README screenshots
 | GitHub Actions (release) | Builds, signs and publishes the arm64 and universal APKs on every `v*` tag (`android-release.yml`). Holds the release key as secrets | Ready, needs the key secrets (see [Releases](#releases)) |
 | GitHub Releases | Hosts the APKs. The app reads `api.github.com/repos/warwickbuilds/crossfitskills/releases/latest` once a day to offer updates. Needs a public repo | Ready, after the first release |
 | Coaching websites | Guide links open in an in-app browser tab when tapped. The app never fetches them itself | In use |
+| YouTube search | **Find videos of this step** opens `youtube.com/results?search_query=<skill> <step> crossfit` in the in-app browser tab, only when tapped. No key, nothing fetched by the app. The step pictures themselves are drawn on the phone and need no network | In use |
 | shields.io | README badges only | README only |
 
 Permissions: camera, microphone and photo/video picking, all through expo-image-picker and only when you record or choose a video, plus internet for the update check. No location, contacts or background permissions.
@@ -337,7 +344,7 @@ Install the development build from the link EAS gives you, then open it while `e
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Unit tests: skill helpers and the library, backup format, version and update picking, dates, colours, config plugins, and the SQLite migrations |
+| `npm test` | Unit tests: skill helpers and the library, step pictures, backup format, version and update picking, dates, colours, config plugins, and the SQLite migrations |
 | `npm run typecheck` | TypeScript check |
 | `npm run lint` | ESLint |
 | `npm run db:generate` | Generate a migration after changing `src/db/schema.ts` |
@@ -347,7 +354,8 @@ Install the development build from the link EAS gives you, then open it while `e
 
 - **Before every PR**: run `npm test`, `npm run typecheck`, `npm run lint` and `npx expo export -p android`, and update this README (see `CLAUDE.md`). CI runs the same four checks.
 - **Coaching notes** (`src/lib/coaching.ts`): every library skill needs an entry with at least two Watch for faults; the test fails otherwise. `buildsOn` must name existing slugs and must not loop. Unlike steps, edits here reach existing installs straight away.
-- **Adding or changing a library skill** (`src/lib/catalog.ts`): give it a new, never-reused `slug`; it reaches existing installs on their next start. Changing an existing skill's steps only affects new installs, because the user owns their copy. Every guide link must be a real page you've opened. The catalogue test checks slugs, step counts and https links.
+- **Adding or changing a library skill** (`src/lib/catalog.ts`): give it a new, never-reused `slug`; it reaches existing installs on their next start. Changing an existing skill's steps only affects new installs, because the user owns their copy. Every step needs a picture in `STEP_DEMOS` (`src/lib/demos.ts`) under the same slug and exact title; the test fails otherwise. Renaming a step title in the catalogue needs the same rename there, and old installs keep the old title, so leave the old title mapped too. Every guide link must be a real page you've opened. The catalogue test checks slugs, step counts and https links.
+- **Step pictures** (`src/lib/demos.ts`): angles are in degrees, 0 up, 90 the way the figure faces, 180 down. Pin the joint that doesn't move (hand on the bar, foot on the floor) so blends look right; `move: 0` cuts straight to the next position when the in-between would look wrong (rolling from hollow to arch). To check drawings, render every frame to an SVG contact sheet with `drawScene` and look at it before committing; the in-frame test catches figures that leave the picture but not ones that look wrong.
 - **Database changes**: edit `src/db/schema.ts`, run `npm run db:generate`, check the SQL in `drizzle/`, and never edit a migration that has shipped. A new table must go into `BACKUP_TABLES` (`src/lib/backup.ts`, insert order) and `TABLES` (`src/db/backup.ts`); the migrations test fails if it's missing.
 - **Adding a package**: `npx expo install <package>` so it matches the SDK, then add its config plugin to `app.json` if it has one and make a new development build.
 - **Upgrading the Expo SDK**: `npx expo install expo@^<new>`, then `npx expo install --fix`, run all the checks and make new development builds. Change the SDK and React Native badges at the top. expo-video-thumbnails may be folded into expo-video in a later SDK; if so, switch `saveVideo` to expo-video's thumbnail API.
@@ -373,6 +381,7 @@ Install the development build from the link EAS gives you, then open it while `e
 - More built-in skills: strict ring dips, kipping ring dips, wall walks, bar facing burpees, ring rows to false grip, strict toes-to-bar, pegboard, freestanding handstand push-up, and Olympic lifting positions.
 - A phone notification for the retest (the Focus tab prompt only shows when you open the app), and a setting for the retest interval.
 - Watch for faults per step, not just per skill, and coaching notes for the user's own skills.
+- Step pictures, later: a front view for drills where side-to-side matters (handstand weight shifts, shoulder taps), a slow-motion toggle, the step picture on the Focus tab and the starting test, pictures for the user's own steps by picking a drill, and short real demo clips bundled or linked per step once there are good openly licensed ones.
 - Teaching orders for the Olympic lifts (snatch: overhead position, overhead squat, snatch balance, hang, floor; clean and jerk: front rack, hang power clean, full clean, push press, push jerk, split jerk) when those skills are added.
 
 **Sharing, later**
