@@ -63,6 +63,10 @@ A simple, private Android app for learning CrossFit gymnastics skills **one at a
   </tr>
 </table>
 
+Step pictures (drawn on the phone, shown here from the same drawing code):
+
+<img src="docs/screenshots/step-pictures.gif" width="480" alt="Six step pictures: kipping pull-up, box squat, kick-up to the wall, ring muscle-up, wall walks and double-unders, each with its cue" />
+
 Screenshots are from the web preview with sample data, so the video tiles show placeholders instead of real thumbnails.
 
 ## What it does
