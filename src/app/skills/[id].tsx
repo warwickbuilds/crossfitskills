@@ -145,7 +145,7 @@ export default function SkillScreen() {
               No steps yet. Add the drills you’ll work through, easiest first.
             </Text>
           ) : (
-            <StepList steps={steps} inFocus={inFocus} />
+            <StepList steps={steps} inFocus={inFocus} slug={skill.slug} skillName={skill.name} />
           )}
           {steps.length > 0 && !mastered ? (
             <Button
@@ -169,7 +169,7 @@ export default function SkillScreen() {
             <Button icon={Plus} accessibilityLabel="Add step" onPress={saveStep} disabled={!newStep.trim()} />
           </View>
           <Text variant="caption" muted>
-            Tap a number to tick a step off. Tap a step for how to do it. Long-press to delete it.
+            Tap a number to tick a step off. Tap a step to see how to do it. Long-press to delete it.
           </Text>
         </Card>
 
